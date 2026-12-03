@@ -2,7 +2,7 @@
 
 dock_box 是一款简洁美观的现代化 Dock 任务栏桌面美化工具，以极低的后台占用为目标。使用 **Rust + Win32 + GDI+**，在一个进程中运行；无需 Node.js、Electron、WebView 或 .NET。
 
-**维护状态：** `main` 只维护 Rust 原生版。Electron / React / C# 的 1.x 版本已停止维护，不再构建或发布；旧源码仅供历史和迁移参考。
+**维护状态：** `main` 只保留 Rust 原生版。Electron / React / C# 的 1.x 旧版已停止维护，源码、构建脚本和测试可在 [归档分支 `archive/electron-1.x`](https://github.com/futao-awa/Dock_box/tree/archive/electron-1.x) 查阅。
 
 ![Rust 控制中心](docs/screenshots/rust-overview.png)
 
@@ -55,7 +55,7 @@ Windows 10 / 11，x64。前往 [GitHub Releases](https://github.com/futao-awa/Do
     # 便携版、源码快照、SHA-256 和构建记录
     .\scripts\package-rust.ps1
 
-构建和运行不需要 npm install。原有 npm run build、npm start、npm test 等默认命令已切换到 Rust。Electron / React / C# 源码保留作历史与迁移参考，命令使用 legacy: 前缀，不进入原生版构建或运行路径。
+构建、测试和运行使用 Cargo 及上述 PowerShell 脚本，无需安装 Node.js 或 npm 依赖。
 
 屏幕边距支持 −80～120 px，以可见底板到工作区边缘的距离计算：0 px 贴边，负值继续向外移动，越出边缘的图标、倒影和阴影可能被裁切。控制中心采用当前页面的临时图像缓存与平滑滚动，切页或滚动期间临时提高计时精度；停止交互后停止动画计时，关闭面板后释放缓存。
 
@@ -85,6 +85,5 @@ Windows 10 / 11，x64。前往 [GitHub Releases](https://github.com/futao-awa/Do
 | desktop/migration.rs | BitDock XML 与图标迁移、稳定标识、备份及合并 |
 | desktop/network.rs | Windows 原生异步 HTTPS、联网策略、版本比较和更新提醒策略 |
 | desktop/background.rs、desktop/assets/ | 背景缓存、4 张离线图片与解码尺寸限制 |
-| src/、electron/、native/、shared/ | 1.x 历史实现，独立保留 |
 
 详见 [架构说明](docs/ARCHITECTURE.md)。许可证：[MIT](LICENSE)。

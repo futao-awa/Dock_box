@@ -2,7 +2,7 @@
 
 ## 报告方式
 
-如果发现任意命令执行、渲染进程权限突破、配置导入导致代码执行或防火墙规则越权等安全问题，请优先使用仓库的 [私密漏洞报告入口](https://github.com/futao-awa/Dock_box/security/advisories/new)。该入口是否可用取决于仓库是否启用了 GitHub Private Vulnerability Reporting。
+如果发现非预期的命令执行、配置导入导致的安全问题或其他权限与数据边界问题，请优先使用仓库的 [私密漏洞报告入口](https://github.com/futao-awa/Dock_box/security/advisories/new)。该入口是否可用取决于仓库是否启用了 GitHub Private Vulnerability Reporting。
 
 如果私密入口不可用，可创建不包含利用代码、私人信息或敏感细节的 Issue，请维护者提供私密沟通方式。普通界面和兼容性问题请使用 Bug 模板。
 
@@ -10,9 +10,9 @@
 
 ## 权限与数据边界
 
-- 界面使用 Electron sandbox、context isolation 和受控 IPC；真实系统操作由主进程与原生组件完成。
+- Rust 版在单进程中调用 Windows 原生接口。启动程序、快捷方式或网址前会校验入口；配置导入会先备份。
 - 配置中可能含有私人应用路径、网址及图标数据，默认存放在本机。
-- 联网禁用通过 Windows 防火墙操作实现，需要管理员授权；开发模式不为共享 Electron 运行时添加防火墙规则。
+- “禁止联网”只限制本应用的更新与在线壁纸请求，不修改系统防火墙规则，也不限制由 Dock 启动的其他程序。
 - 点击网址会启动系统浏览器，浏览器使用自身的权限与网络连接。
 
 当前仍需要结合具体 Windows 版本验证原生集成行为。报告问题时请说明是否使用其他任务栏或桌面美化工具。

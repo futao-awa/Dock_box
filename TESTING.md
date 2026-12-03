@@ -76,4 +76,4 @@ smoke-rust.ps1 创建独立 artifacts/rust-smoke-时间戳 目录，绝不使用
 | 设备与自启 | 实际插拔 U 盘，不把固定盘误认为 U 盘；真实注销/登录检查当前 EXE 自启路径 |
 | 资源 | 固定配置、DPI、显示器与鼠标状态，分别测启动、面板打开、关闭面板后空闲和持续悬停交互 |
 
-旧 Electron 的 Vitest / Playwright 回归保留在 legacy: npm 命令中，不作为 Rust 版通过的证据。生产日常配置、任务栏、自启与硬件不得由自动回归擅自改变。
+生产日常配置、任务栏、自启与硬件不得由自动回归擅自改变。Electron 旧版的测试仅见 [归档分支](https://github.com/futao-awa/Dock_box/tree/archive/electron-1.x)，不计入 Rust 版验证。

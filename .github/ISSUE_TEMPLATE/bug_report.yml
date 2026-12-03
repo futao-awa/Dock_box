@@ -9,7 +9,7 @@ body:
     id: version
     attributes:
       label: dock_box 版本或提交号
-      placeholder: "例如：1.0.0 / commit SHA"
+      placeholder: "例如：2.2.2 / commit SHA"
     validations:
       required: true
   - type: input
@@ -24,10 +24,8 @@ body:
     attributes:
       label: 运行方式
       options:
-        - 安装版
-        - 便携版
-        - 源码开发模式
-        - 浏览器预览
+        - Windows x64 便携版
+        - 从 Rust 源码构建
     validations:
       required: true
   - type: textarea

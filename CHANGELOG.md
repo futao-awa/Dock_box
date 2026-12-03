@@ -8,7 +8,7 @@
 - 仅在面板切页和滚动动画期间请求高精度计时，结束后立即恢复；关闭控制中心释放背景、绘制缓存、滚动状态和临时计时资源。
 - 新增缓存视觉/命中一致性、边距几何与负值持久化检查，以及可复现的面板绘制性能测量入口。
 - 修复控制中心壁纸的直角溢出：保持原比例居中铺满，并沿面板内侧圆角平滑裁切。
-- Rust 原生版成为 `main` 的维护主线；Electron 1.x 停止维护。
+- Rust 原生版成为 `main` 的维护主线；Electron 1.x 停止维护，见 [旧版归档](https://github.com/futao-awa/Dock_box/tree/archive/electron-1.x)。
 
 ## 2.2.1 — 2026-12-03（白色音量组件与常驻内存优化）
 
@@ -92,7 +92,7 @@
 - 解析 Windows 快捷方式真实目标、参数和工作目录，按真实目标去重，减少帮助页、卸载程序和失效入口混入。
 - 通过 Shell、App Paths、卸载信息和快捷方式提取更可靠的应用图标；识别不到时仍可使用自定义路径和图标。
 
-详细迁移边界与人工验收见 [TESTING.md](TESTING.md)。
+详细迁移边界与人工验收见 [1.x 测试说明](https://github.com/futao-awa/Dock_box/blob/archive/electron-1.x/TESTING.md)。
 
 ## 1.0.0 — 2026-10-13
 
@@ -116,4 +116,4 @@
 - 调整控制中心为灰绿配色，优化文字对比度。
 - 启动先创建 Dock；设置页按需加载、应用扫描异步并发、分类窗口复用。
 
-验证与实机测试边界见 [TESTING.md](TESTING.md)，完整修复细节见 [2026-10-13 更新说明](docs/CHANGELOG-2026-10-13.md)。
+验证与实机测试边界见 [1.x 测试说明](https://github.com/futao-awa/Dock_box/blob/archive/electron-1.x/TESTING.md)，完整修复细节见 [2026-10-13 更新说明](https://github.com/futao-awa/Dock_box/blob/archive/electron-1.x/docs/CHANGELOG-2026-10-13.md)。

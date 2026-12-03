@@ -2,7 +2,7 @@
 
 ## 一个进程，多种原生窗口
 
-Cargo.toml 是新版唯一的构建入口。desktop/main.rs 调用 Rust 宿主，直接使用 Win32 创建 Dock、分类、控制中心、入口编辑与屏幕四角遮罩。没有浏览器内核、渲染进程、IPC 路由或常驻 C# 服务。旧 src/、electron/、native/、shared/ 仅作为 1.x 参考保留。
+Cargo.toml 是新版唯一的构建入口。desktop/main.rs 调用 Rust 宿主，直接使用 Win32 创建 Dock、分类、控制中心、入口编辑与屏幕四角遮罩。没有浏览器内核、渲染进程、IPC 路由或常驻 C# 服务。旧版实现仅见 [1.x 归档分支](https://github.com/futao-awa/Dock_box/tree/archive/electron-1.x)。
 
 主 UI 线程阻塞等待 GetMessage。窗口过程只处理必须同步返回的命中测试、验证 WM_PAINT 更新区域，并将其余事件排队；执行操作的 App 状态不放在窗口过程里，避免同步 Win32 回调造成 Rust 状态重入。空闲画面在状态变化后绘制一次，交互动画只在有限定时器中绘制，使用缓存的 32 位预乘 Alpha DIB 与 UpdateLayeredWindow 提交。
 
