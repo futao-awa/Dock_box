@@ -1,187 +1,90 @@
-<div align="center">
+# dock_box 2.2.2
 
-<img src="assets/app.png" width="88" height="88" alt="dock_box 图标" />
+dock_box 是一款简洁美观的现代化 Dock 任务栏桌面美化工具，以极低的后台占用为目标。使用 **Rust + Win32 + GDI+**，在一个进程中运行；无需 Node.js、Electron、WebView 或 .NET。
 
-# dock_box
+**维护状态：** `main` 只维护 Rust 原生版。Electron / React / C# 的 1.x 版本已停止维护，不再构建或发布；旧源码仅供历史和迁移参考。
 
-**让常用应用留在手边，让 Windows 桌面轻一点。**
+![Rust 控制中心](docs/screenshots/rust-overview.png)
 
-一款可自定义的 Windows 桌面 Dock，支持应用分类、透明堆叠列表与桌面美化。配置保存在本机，无需账号。
+## 使用
 
-[![Windows build](https://github.com/futao-awa/Dock_box/actions/workflows/windows.yml/badge.svg)](https://github.com/futao-awa/Dock_box/actions/workflows/windows.yml)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4)](#系统要求)
-[![License](https://img.shields.io/badge/license-MIT-477d76)](LICENSE)
+Windows 10 / 11，x64。前往 [GitHub Releases](https://github.com/futao-awa/Dock_box/releases) 查看发布产物；没有合适的原生包时可按下文从源码构建。先退出旧版，再运行 Rust 原生便携版 EXE。关闭控制中心会释放窗口及绘图资源，Dock 继续运行。双击托盘、右键 Dock 的“控制中心”或按 Ctrl + Shift + D 可以重新打开。
 
-[快速开始](#快速开始) · [功能](#功能一览) · [开发](#开发与构建) · [更新记录](CHANGELOG.md) · [参与贡献](CONTRIBUTING.md)
+配置沿用 %APPDATA%\dock_box\config.json。升级旧配置时自动备份到 backups/before-native-upgrade-*.json，保留应用、分类、路径、参数与自定义图标。2.2 将旧版默认菜单宽度和行距迁移为紧凑值，自选值保留；名称标签字号、分类文字和图标大小分别设置。
 
-</div>
+通用设置可选择浅灰色、4 张内置图片、在线随机壁纸或上传图片，并独立调整图片不透明度和高斯模糊。壁纸保持原比例、居中铺满，并沿面板内侧圆角裁切。2.2.1 去掉图片上的灰色遮罩，默认原色显示；旧版遮罩设置自动停用。背景仅在控制中心打开时解码，关闭后释放；图标按当前界面需要加载，分类与管理页关闭后释放额外缓存。音量组件使用紧凑的白色面板，保留拖动、滚轮和静音。
 
-![dock_box 控制中心](docs/screenshots/overview.png)
+更新提醒提供当前/最新版本和发布说明，可前往发布页、4 小时后提醒或忽略该版本。图标图片、应用自身图标和启动选项可在“应用与分类”的图形化编辑窗口设置。
 
-## 为什么使用 dock_box
+“禁止联网”会拦截本软件的更新和在线壁纸请求，取消进行中的请求并丢弃过期结果；离线时使用缓存和内置图片。该选项不安装系统防火墙规则，也不限制通过 Dock 启动的其他应用。默认每天检查一次正式版本，图片背景和更新开关均保存在本机。
 
-把应用、文件夹和网址集中到一个入口，按用途整理成分类。Dock 可以停靠在屏幕四边，在需要时出现；控制中心提供实时预览，让外观、位置和交互调整更直观。
-
-Windows 集成通过独立的 C# 原生组件完成，支持 Shell 启动、任务栏样式、桌面图标切换和屏幕圆角。所有系统美化默认关闭，由你选择开启。
-
-## 功能一览
-
-| 能力 | 支持内容 |
+| 功能 | 新版行为 |
 | --- | --- |
-| 应用启动 | 程序、快捷方式、商店应用、文件夹、网址及系统工具；支持中文路径、启动参数和工作目录 |
-| 应用识别 | 解析快捷方式真实目标、启动参数和工作目录；合并开始菜单、桌面、AppsFolder 与 App Paths，按目标去重并读取真实图标 |
-| 数据迁移 | 一键读取 BitDock 的 `BitDock.xml` 与 `ico*.xml`，迁移主栏、分类、顺序和自定义图标；导入前自动备份 |
-| 分类管理 | 透明堆叠列表、网格、普通列表、扇形四种布局；拖入文件、移动应用、排序和分隔线 |
-| Dock 外观 | 四边停靠、显示器选择、缩放、图标大小、间距、偏移、透明度、圆角及四款主题 |
-| 文字与图标 | 名称显示开关、字号、字体、自定义图标与图标倒影 |
-| 交互与恢复 | 波浪放大、相邻图标让位、悬停浮起、点击动效、自动隐藏、触发条颜色、置顶与减少动态效果；右键刷新 Dock |
-| 快捷管理 | 右键打开任务管理器、图标设置、添加应用和分类管理；管理入口使用独立窗口 |
-| 桌面美化 | 桌面图标隐藏 / 中键切换、任务栏透明 / 磨砂 / 自定义颜色、屏幕圆角遮罩 |
-| 设备与常驻 | U 盘检测、系统托盘、开机自启及可关闭的开机动画 |
-| 本地数据 | 配置导入 / 导出、原子写入、损坏配置备份；可选 Windows 防火墙联网禁用 |
+| 窗口层级 | 顶层/正常/底层；正常模式只在 Dock 未被覆盖时响应悬停，点击空白桌面显示，切换应用后让出；支持全屏避让 |
+| 分类菜单 | 透明堆叠标签、列表、网格、扇形，独立表面与弹性展开；点击外部空白、Esc、关闭按钮或再次点击分类收起；移开鼠标仍可使用分类 |
+| 添加与管理 | 加号默认隐藏，无底部管理按钮；控制中心支持折叠分类、拖动排序与跨分类移动；卡片式入口编辑；支持拖入文件 |
+| 字号与字体 | Dock 名称与分类文字分别调节；分类图标独立尺寸；支持微软雅黑、等线、宋体、Segoe UI |
+| 外观 | 四边停靠、图标大小、间距、边距、透明度、圆角、调色板与自选 RGB 色、描边、投影、平滑波浪与减少动效 |
+| 点击与名称 | 弹跳/脉冲/关闭，独立时长与高度；名称白底黑字/深底白字/透明及独立颜色、圆角、距离 |
+| 倒影 | 图标镜像与渐隐，四边停靠，独立强度、长度、间距；独立透明区域不增大底板尺寸，仅外观或入口改变时重建缓存 |
+| 音量 | 原生 Core Audio 纵向滑块、滚轮、静音；导入音量入口或右键 Dock → 音量调节 |
+| 屏幕圆角 | 按各显示器 DPI 生成四角小尺寸透明遮罩；8×8 覆盖采样的半透明边缘，鼠标点击穿透 |
+| 桌面 | 桌面图标隐藏、中键切换；任务栏透明/磨砂/色彩、取色、不透明度、高斯/亚克力、边缘；正常退出恢复进入前可读取的状态 |
+| 常驻 | 单实例锁、系统托盘、开机启动、设备消息触发的可移动盘检测；无定时磁盘轮询 |
+| 启动 | Windows Shell 启动程序、快捷方式、文件夹、网页与系统操作；复用专用 Shell 消息线程启动，错误可见 |
+| 配置 | 原子替换保存、损坏文件保留、导入前备份、JSON 导入导出、BitDock XML 迁移与重复导入合并 |
 
-<details>
-<summary>查看分类展开和独立图标设置</summary>
+控制中心采用浅灰白底板、青绿点缀与圆角胶囊组件，页面切换带有可调时长的滑入与淡入。工作台支持直接启动应用、展开分类、切换停靠方向及常用开关。悬停名称按文字实际尺寸布局，长名称自动换行。分类图标默认显示文件夹缩略预览，底部小点默认隐藏，可在设置开启。外观、交互、桌面页面可滚轮查看下方模块：名称标签与倒影在“Dock 外观”，点击动效、显示层级、分类表面在“动效与交互”，任务栏材质、颜色、算法、不透明度和边框统一在“桌面美化”。新增底板留白、名称宽度/留白、菜单宽度、展开/切页时长、波浪强度与触发条颜色。应用管理底板与工具栏固定显示，长列表只滚动内容。
 
-透明堆叠列表将名称放在左侧、图标对齐在右侧，窗口其余区域保持透明：
+## 构建
 
-<img src="docs/screenshots/stack.png" width="260" alt="透明堆叠列表" />
+需要 Rust 1.85.1 或更新版本的 MSVC 工具链、Visual Studio C++ Build Tools 与 Windows SDK。PowerShell 包装脚本自动定位 MSVC/SDK；存在项目本地 .cache/rust 时优先使用。
 
-独立图标设置页：
+    .\scripts\rust.ps1 test --locked
+    .\scripts\rust.ps1 build --release --locked
+    .\scripts\run-rust.ps1
 
-![图标设置](docs/screenshots/icons.png)
+输出为 target/release/dock_box.exe。开发时使用 .\scripts\rust.ps1 run --locked。有完整依赖缓存时可以加 --offline。
 
-截图来自实际 Electron 界面，透明区域会显示所在页面的背景。
+    # 隔离配置、真实窗口消息回归，自动退出
+    .\scripts\smoke-rust.ps1
 
-</details>
+    # 原生画布快照
+    .\target\release\dock_box.exe --snapshot artifacts\snapshots --profile artifacts\snapshot-profile
 
-## 系统要求
+    # 便携版、源码快照、SHA-256 和构建记录
+    .\scripts\package-rust.ps1
 
-- **运行：** Windows 10 / Windows 11，x64。当前仅提供 Windows 桌面版构建目标。
-- **开发：** Node.js 22.16 或更新版本、npm；Windows 构建还需要系统的 .NET Framework 4.x C# 编译器。
-- **部分系统操作：** 联网禁用通过 Windows 防火墙实现，切换时需要 Windows 管理员授权。
+构建和运行不需要 npm install。原有 npm run build、npm start、npm test 等默认命令已切换到 Rust。Electron / React / C# 源码保留作历史与迁移参考，命令使用 legacy: 前缀，不进入原生版构建或运行路径。
 
-任务栏效果依赖 Windows 版本及资源管理器行为。多屏、高 DPI、真实登录自启和硬件插拔需要在目标电脑验证，详见 [测试指南](TESTING.md)。
+屏幕边距支持 −80～120 px，以可见底板到工作区边缘的距离计算：0 px 贴边，负值继续向外移动，越出边缘的图标、倒影和阴影可能被裁切。控制中心采用当前页面的临时图像缓存与平滑滚动，切页或滚动期间临时提高计时精度；停止交互后停止动画计时，关闭面板后释放缓存。
 
-## 快速开始
+## 验证与边界
 
-### 获取应用
+本次边距和控制中心性能改动见 [2.2.2 验证记录](docs/VALIDATION-2.2.2.md)，前版内存对比见 [2.2.1 验证记录](docs/VALIDATION-2.2.1.md)。
 
-仓库提供源码和 [Windows 构建工作流](https://github.com/futao-awa/Dock_box/actions/workflows/windows.yml)。成功的构建会上传 `dock_box-windows-x64`，其中包含安装版和便携版；下载 Actions 附件通常需要登录 GitHub。也可以按下方步骤在本机构建。
+测试步骤、采样条件和人工验收范围见 [TESTING.md](TESTING.md)。原生回归执行真实窗口消息、分类反复展开/关闭、层级检查、透明圆角窗口创建、真实 Shell 启动和受控静止空闲采样；旧 Electron 测试结果不计入 Rust 版验证。
 
-| 产物 | 使用方式 |
+空闲时使用阻塞式消息循环，画面变化时才绘制。临时动画、收起延迟和保存防抖均为有结束条件的定时器。具体占用以目标机器、图标数量、DPI 和实际测量为准。
+
+`scripts/measure-memory.ps1 -Exe <exe> -Output <directory> -Config <config.json>` 可在独立进程中对比浅灰、内置和缓存随机背景的面板打开/关闭状态，记录总工作集、私有工作集和提交量；不调用工作集裁剪，也不修改原配置。私有工作集与总工作集是不同指标，比较版本时应使用同一配置和同一指标。
+
+任务栏 Accent 随 Windows 版本变化。多屏混合 DPI、U 盘硬件、真实登录自启及第三方任务栏工具共存仍需目标机验收；强制结束进程无法保证恢复桌面外观。旧版的自动应用库扫描、系统字体完整枚举和防火墙规则管理不在当前原生界面中，相关配置字段仅为兼容保留。
+
+## 源码
+
+| 路径 | 职责 |
 | --- | --- |
-| `dock_box-<版本>-x64-setup.exe` | 安装向导，可选择安装目录并创建桌面快捷方式 |
-| `dock_box-<版本>-portable.exe` | 免安装便携版，双击运行 |
-| `release/win-unpacked/` | 完整解包应用目录，用于开发验证 |
+| desktop/app.rs | 单实例、消息循环、窗口生命周期、输入、层级、托盘、操作调度 |
+| desktop/ui.rs | Dock、分类与模块化控制中心的布局绘制 |
+| desktop/render.rs | GDI+ 画布、字体、图片、透明分层窗口、PNG 快照 |
+| desktop/editor.rs | 原生入口编辑对话框 |
+| desktop/audio.rs | Core Audio 默认端点的读取、音量、静音及 COM 生命周期 |
+| desktop/model.rs | 兼容配置、校验、备份、原子保存、圆角采样 |
+| desktop/platform.rs | Shell 启动、图标、注册表、显示器、桌面接口 |
+| desktop/migration.rs | BitDock XML 与图标迁移、稳定标识、备份及合并 |
+| desktop/network.rs | Windows 原生异步 HTTPS、联网策略、版本比较和更新提醒策略 |
+| desktop/background.rs、desktop/assets/ | 背景缓存、4 张离线图片与解码尺寸限制 |
+| src/、electron/、native/、shared/ | 1.x 历史实现，独立保留 |
 
-更新前退出正在运行的旧版本，再运行新版本。配置默认会沿用，迁移前可以先导出备份。
-
-### 整理你的 Dock
-
-1. 首次运行会显示控制中心和 Dock。在“应用与分类”点击“添加应用”，默认只展示识别为常用应用的入口；可切换系统工具、网页和全部入口。
-2. 没有识别到的程序可使用“自定义路径”，也可以把快捷方式直接拖到 Dock；图标支持自定义图片。
-3. 如果你从 BitDock 迁移，在“应用与分类”点击“导入 BitDock”，选择自动检测到的数据或 `Data/BitDock.xml`，预览后选择添加 / 替换。原配置会备份到 `%APPDATA%\dock_box\backups`。
-4. 新建分类并移入应用，或把文件拖到分类图标中。在“动效与交互 → 分类展开方式”选择布局。
-5. 在“Dock 外观”调整位置和主题，在“通用设置 → 管理面板”设置设备、启动方式和网络权限。
-
-已有配置会保留原分类布局；升级后如需参考截图中的效果，请选择 **透明堆叠列表**。
-
-### 常用操作
-
-| 操作 | 入口 |
-| --- | --- |
-| 打开控制中心 | `Ctrl + Shift + D`、双击托盘图标，或右键 Dock |
-| 添加应用 / 管理分类 / 图标设置 | Dock 右键菜单或控制中心 |
-| Dock 卡住时重新加载 | 右键“刷新 Dock” |
-| 关闭分类 | `Esc`、分类关闭按钮，或再次点击分类图标 |
-| 打开任务管理器 | Dock 右键菜单 |
-| 完全退出 | Dock / 托盘的“退出 dock_box”，或通用设置中的退出按钮 |
-
-关闭控制中心后，Dock 会继续运行。
-
-## 配置与系统行为
-
-配置位于 `%APPDATA%\dock_box\config.json`，应用路径和自定义图标也保存在这里。便携版使用相同的本机配置目录。通过通用设置中的导入 / 导出功能可以迁移外观和应用列表，导入时会保留本机的系统集成开关。
-
-正常退出及原生组件输入管道断开时，程序会恢复本次运行前的桌面图标可见性，释放任务栏效果并移除圆角遮罩。若原任务栏 Accent 可以读取则恢复该样式；无法读取时会清除自定义 Accent，并通知资源管理器重新应用 Windows 系统主题。其他任务栏美化工具的样式不能保证完整恢复。
-
-“禁止 dock_box 联网”会拦截应用自身的网络请求，并为相关程序路径创建 Windows 防火墙入站 / 出站阻止规则。规则在退出后继续生效，关闭开关会移除本程序创建的规则。便携版移动路径后，需要授权更新规则；更新失败时会在管理面板显示提示。通过 Dock 打开的浏览器或其他应用使用各自的网络权限。
-
-便携版开启自启后应保持 EXE 路径稳定；移动后请重新设置自启。屏幕圆角使用可穿透点击的黑色遮罩，不改变显示器分辨率或物理边界。
-
-## 开发与构建
-
-```powershell
-git clone https://github.com/futao-awa/Dock_box.git
-cd Dock_box
-npm ci
-npm run dev
-```
-
-仅在浏览器预览控制中心：`npm run dev:web`。预览不提供文件选择、真实应用启动或 Windows 系统美化操作。
-
-| 命令 | 用途 |
-| --- | --- |
-| `npm run typecheck` | TypeScript 类型检查 |
-| `npm test` | 配置、布局、持久化、启动目标和联网策略单元测试 |
-| `npm run build` | 构建前端、Electron 和 Windows 原生组件 |
-| `npm start` | 启动已构建的应用 |
-| `npm run test:desktop` | 使用隔离配置执行 Electron 桌面回归 |
-| `npm run test:launch` | 用本地测试程序验证真实 Windows Shell 启动 |
-| `npm run test:migration` | 隔离配置验证 BitDock 预览、备份、重复导入和四边波浪布局 |
-| `npm run test:native` | 可选的交互式桌面图标切换 / 恢复测试 |
-| `npm run pack:win` | 生成 Windows 解包应用 |
-| `npm run dist:win` | 生成 x64 安装版、便携版和解包应用 |
-
-```powershell
-npm test
-npm run build
-npm run test:launch
-npm run test:desktop
-npm run dist:win
-npm run test:desktop -- --exe release/win-unpacked/dock_box.exe
-```
-
-构建脚本使用 Windows 自带的 .NET Framework 编译器，无需安装完整 Visual Studio。输出位于 `dist/`、`dist-electron/`、`resources/native/` 和 `release/`；这些生成文件、依赖与测试配置均不提交到 Git。
-
-### 下载源不可达时
-
-可在当前 PowerShell 会话设置 Electron 下载镜像，安装工具仍会执行摘要校验：
-
-```powershell
-$env:ELECTRON_MIRROR = 'https://npmmirror.com/mirrors/electron/'
-$env:ELECTRON_BUILDER_BINARIES_MIRROR = 'https://npmmirror.com/mirrors/electron-builder-binaries/'
-npm ci
-npm run dist:win
-```
-
-## 验证范围
-
-当前版本通过 42 项单元测试、TypeScript 检查、生产构建与打包应用回归。真实 Shell 测试验证了 EXE 和快捷方式启动，覆盖中文、空格、参数及工作目录。BitDock 迁移回归使用隔离配置读取实际 `BitDock.xml`，验证预览、图标、备份和重复导入；波浪回归覆盖四边停靠、边缘让位、窗口边界和离开后复位。
-
-桌面回归覆盖设置导航、透明背景、四种分类布局、分类启动请求、应用与图标识别、独立管理窗口、Dock 刷新以及配置导入 / 导出和重启保存。它使用隔离配置，抑制外部应用实际启动和系统修改；因此不能替代任务栏、屏幕圆角、多屏、U 盘插拔、开机自启及防火墙授权的实机验收。详细步骤见 [TESTING.md](TESTING.md)。
-
-## 架构与目录
-
-| 目录 | 职责 |
-| --- | --- |
-| `src/` | React 控制中心、独立管理页、Dock 与分类窗口 |
-| `electron/` | 窗口、IPC、配置、BitDock 迁移、应用库与启动目标校验 |
-| `native/` | C# Win32 / Shell / 设备 / 快捷方式解析组件 |
-| `shared/` | 共享配置模型、边界校验和布局计算 |
-| `scripts/` | 构建、图标生成与桌面 / 原生回归 |
-| `tests/` | Vitest 单元测试 |
-| `docs/` | 架构说明、更新详情和真实界面截图 |
-
-界面使用 React 19 和 Vite，桌面宿主使用 Electron 40；Windows 原生组件通过 UTF-8 JSON 管道与主进程通信。详见 [架构说明](docs/ARCHITECTURE.md)。
-
-## 反馈与贡献
-
-遇到问题请使用 [Bug 模板](https://github.com/futao-awa/Dock_box/issues/new?template=bug_report.yml)，附上版本、Windows 版本、缩放比例和复现步骤。功能建议可使用 [建议模板](https://github.com/futao-awa/Dock_box/issues/new?template=feature_request.yml)。分享截图或导出的配置前，请移除私人路径和网址。
-
-提交代码前请阅读 [贡献指南](CONTRIBUTING.md)。安全问题的报告方式见 [SECURITY.md](SECURITY.md)。
-
-## 许可证
-
-[MIT License](LICENSE) · Copyright © 2026 [futao-awa](https://github.com/futao-awa)。
+详见 [架构说明](docs/ARCHITECTURE.md)。许可证：[MIT](LICENSE)。

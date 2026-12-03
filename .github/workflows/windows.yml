@@ -1,4 +1,4 @@
-name: Windows build
+name: Windows Rust build
 
 on:
   push:
@@ -14,21 +14,20 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: dtolnay/rust-toolchain@1.85.1
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run dist:win
-      - run: npm run test:launch
-      - run: npm run test:desktop -- --exe release/win-unpacked/dock_box.exe
+          components: rustfmt
+      - run: ./scripts/rust.ps1 -CargoArgs @('fmt','--all','--','--check')
+      - run: ./scripts/rust.ps1 test --locked
+      - run: ./scripts/rust.ps1 build --release --locked
+      - run: ./scripts/smoke-rust.ps1
+      - run: ./scripts/package-rust.ps1 -SkipBuild -Validation 'Rust formatting, tests, release build and native smoke passed in this workflow.'
       - uses: actions/upload-artifact@v4
         with:
-          name: dock_box-windows-x64
-          path: release/*.exe
+          name: dock_box-rust-windows-x64
+          path: release/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-test-results
-          path: artifacts/smoke-packaged
+          name: rust-desktop-test-results
+          path: artifacts/rust-smoke-*/
